@@ -1,0 +1,76 @@
+ <legend>{{ heading_title }}</legend>
+{#    <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i></div>#}
+    <div>{{ text_content }}</div>
+    <form action="{{ action }}" id="novapay-payment", method="post">
+      <fieldset>
+        <input type="hidden" name="token" value="{{ token }}" />
+        <input type="hidden" name="order_id" value="{{ order_id }}" />
+
+        <div class="required">
+          <label for="input-pay-phone" class="form-label">{{ entry_pay_phone }}</label>
+          <input type="text" name="entry_pay_phone" value="{{ pay_phone }}" placeholder="{{ entry_pay_phone }}" id="input-pay-phone" class="form-control"/>
+          <div id="input-pay-phone" class="invalid-pay-phone"></div>
+        </div>
+
+
+
+        <div class="buttons">
+          <div class="pull-right">
+            <input type="submit" value="{{ button_confirm }}" id="button-confirm" class="btn btn-primary mt-2" />
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+
+  <script type="text/javascript"><!--
+    $('#novapay-payment').on('submit', function(e) {
+      e.preventDefault();
+
+      var element = this;
+
+      $.ajax({
+        url: 'index.php?route=extension/novapay/payment/novapay.createOrder&language={{ language }}',
+        type: 'post',
+        data: $('#novapay-payment').serialize(),
+        dataType: 'json',
+        contentType: 'application/x-www-form-urlencoded',
+        cache: false,
+        processData: false,
+        beforeSend: function() {
+          $('#button-confirm').button('loading');
+        },
+        complete: function() {
+          $('#button-confirm').button('reset');
+        },
+        success: function(json) {
+          console.log(json);
+
+          $('.alert-dismissible').remove();
+          $('#novapay-payment').find('.is-invalid').removeClass('is-invalid');
+          $('#novapay-payment').find('.invalid-feedback').removeClass('d-block');
+
+          if (json['redirect']) {
+            location = json['redirect'];
+          }
+
+          if (json['error']) {
+            if (json['error']['warning']) {
+              $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error']['warning'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            // for (key in json['error']) {
+            //   $('#input-' + key.replaceAll('_', '-')).addClass('is-invalid').find('.form-control, .form-select, .form-check-input, .form-check-label').addClass('is-invalid');
+            //   $('#error-' + key.replaceAll('_', '-')).html(json['error'][key]).addClass('d-block');
+            // }
+          }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+          //console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+      });
+    });
+    //--></script>
+
+
+
