@@ -14,6 +14,9 @@ class Novapay extends \Opencart\System\Engine\Model {
 			'payment_novapay_payment_Payment_Paid_status_id'=> 5,
 			'payment_novapay_payment_Payment_Failed_status_id'=> 10,
 			'payment_novapay_payment_Payment_Voided_status_id'=> 16,
+            'payment_novapay_payment_is_clean_cart' => 1,
+            'payment_novapay_payment_success_url' => '',
+            'payment_novapay_payment_fail_url' => ''
 		]);
 
 		$this->db->query("CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "novapay_payment` (

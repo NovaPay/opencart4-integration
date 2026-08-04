@@ -13,7 +13,7 @@
  * @license  https://github.com/NovaPay/prestashop-integration/blob/master/LICENSE MIT
  * @link     https://novapay.ua/
  */
-
+/** @deprecated use composer autoload instead of this if possible */
 spl_autoload_register(
     function ($class) {
         // Novapay\Payment\SDK\Schema\Client.php

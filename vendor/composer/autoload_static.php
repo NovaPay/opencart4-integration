@@ -4,21 +4,9 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitce6d06055d7daec1fd5cb0f5b4d828fe
+class ComposerStaticInitb98105042631c42d919aee035155c0c3
 {
-    public static $files = array (
-        '0e6d7bf4a5811bfa5cf40c5ccd6fae6a' => __DIR__ . '/..' . '/symfony/polyfill-mbstring/bootstrap.php',
-    );
-
     public static $prefixLengthsPsr4 = array (
-        'l' =>
-        array (
-            'libphonenumber\\' => 15,
-        ),
-        'S' =>
-        array (
-            'Symfony\\Polyfill\\Mbstring\\' => 26,
-        ),
         'N' =>
         array (
             'Novapay\\Payment\\SDK\\' => 20,
@@ -26,14 +14,6 @@ class ComposerStaticInitce6d06055d7daec1fd5cb0f5b4d828fe
     );
 
     public static $prefixDirsPsr4 = array (
-        'libphonenumber\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/giggsey/libphonenumber-for-php-lite/src',
-        ),
-        'Symfony\\Polyfill\\Mbstring\\' =>
-        array (
-            0 => __DIR__ . '/..' . '/symfony/polyfill-mbstring',
-        ),
         'Novapay\\Payment\\SDK\\' =>
         array (
             0 => __DIR__ . '/../..' . '/system/library/SDK',
@@ -42,14 +22,94 @@ class ComposerStaticInitce6d06055d7daec1fd5cb0f5b4d828fe
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'Novapay\\Payment\\SDK\\Model\\ConfigurationInterface' => __DIR__ . '/../..' . '/system/library/SDK/Model/ConfigurationInterface.php',
+        'Novapay\\Payment\\SDK\\Model\\Delivery' => __DIR__ . '/../..' . '/system/library/SDK/Model/Delivery.php',
+        'Novapay\\Payment\\SDK\\Model\\Delivery\\Cities' => __DIR__ . '/../..' . '/system/library/SDK/Model/Delivery/Cities.php',
+        'Novapay\\Payment\\SDK\\Model\\Delivery\\Common' => __DIR__ . '/../..' . '/system/library/SDK/Model/Delivery/Common.php',
+        'Novapay\\Payment\\SDK\\Model\\Delivery\\Document' => __DIR__ . '/../..' . '/system/library/SDK/Model/Delivery/Document.php',
+        'Novapay\\Payment\\SDK\\Model\\Delivery\\WarehouseTypes' => __DIR__ . '/../..' . '/system/library/SDK/Model/Delivery/WarehouseTypes.php',
+        'Novapay\\Payment\\SDK\\Model\\Delivery\\Warehouses' => __DIR__ . '/../..' . '/system/library/SDK/Model/Delivery/Warehouses.php',
+        'Novapay\\Payment\\SDK\\Model\\ExportOperations' => __DIR__ . '/../..' . '/system/library/SDK/Model/ExportOperations.php',
+        'Novapay\\Payment\\SDK\\Model\\Model' => __DIR__ . '/../..' . '/system/library/SDK/Model/Model.php',
+        'Novapay\\Payment\\SDK\\Model\\Payment' => __DIR__ . '/../..' . '/system/library/SDK/Model/Payment.php',
+        'Novapay\\Payment\\SDK\\Model\\PaymentInterface' => __DIR__ . '/../..' . '/system/library/SDK/Model/PaymentInterface.php',
+        'Novapay\\Payment\\SDK\\Model\\Postback' => __DIR__ . '/../..' . '/system/library/SDK/Model/Postback.php',
+        'Novapay\\Payment\\SDK\\Model\\Session' => __DIR__ . '/../..' . '/system/library/SDK/Model/Session.php',
+        'Novapay\\Payment\\SDK\\Model\\SessionInterface' => __DIR__ . '/../..' . '/system/library/SDK/Model/SessionInterface.php',
+        'Novapay\\Payment\\SDK\\Schema\\Callback' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Callback.php',
+        'Novapay\\Payment\\SDK\\Schema\\Client' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Client.php',
+        'Novapay\\Payment\\SDK\\Schema\\Delivery' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Delivery.php',
+        'Novapay\\Payment\\SDK\\Schema\\HTTP\\Header' => __DIR__ . '/../..' . '/system/library/SDK/Schema/HTTP/Header.php',
+        'Novapay\\Payment\\SDK\\Schema\\HTTP\\Headers' => __DIR__ . '/../..' . '/system/library/SDK/Schema/HTTP/Headers.php',
+        'Novapay\\Payment\\SDK\\Schema\\HTTP\\Render\\Curl' => __DIR__ . '/../..' . '/system/library/SDK/Schema/HTTP/Render/Curl.php',
+        'Novapay\\Payment\\SDK\\Schema\\HTTP\\Render\\RenderInterface' => __DIR__ . '/../..' . '/system/library/SDK/Schema/HTTP/Render/RenderInterface.php',
+        'Novapay\\Payment\\SDK\\Schema\\HTTP\\Render\\RenderableInterface' => __DIR__ . '/../..' . '/system/library/SDK/Schema/HTTP/Render/RenderableInterface.php',
+        'Novapay\\Payment\\SDK\\Schema\\HTTP\\Response' => __DIR__ . '/../..' . '/system/library/SDK/Schema/HTTP/Response.php',
+        'Novapay\\Payment\\SDK\\Schema\\HTTP\\Status' => __DIR__ . '/../..' . '/system/library/SDK/Schema/HTTP/Status.php',
+        'Novapay\\Payment\\SDK\\Schema\\Metadata' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Metadata.php',
+        'Novapay\\Payment\\SDK\\Schema\\Product' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Product.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\DeliveryConfirmPostRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/DeliveryConfirmPostRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\DeliveryPriceGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/DeliveryPriceGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\DeliveryWaybillGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/DeliveryWaybillGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Delivery\\CalculationGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Delivery/CalculationGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Delivery\\CargoTypesGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Delivery/CargoTypesGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Delivery\\CitiesGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Delivery/CitiesGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Delivery\\CityGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Delivery/CityGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Delivery\\PackListGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Delivery/PackListGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Delivery\\WarehouseTypesGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Delivery/WarehouseTypesGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Delivery\\WarehousesGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Delivery/WarehousesGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\ExportOperationsGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/ExportOperationsGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\PaymentDeleteRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/PaymentDeleteRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\PaymentPostRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/PaymentPostRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\PaymentPutRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/PaymentPutRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\PostbackPostRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/PostbackPostRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\Request' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/Request.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\SessionDeleteRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/SessionDeleteRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\SessionGetRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/SessionGetRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Request\\SessionPostRequest' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Request/SessionPostRequest.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\DeliveryConfirmPostResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/DeliveryConfirmPostResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\DeliveryPriceGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/DeliveryPriceGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\DeliveryWaybillGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/DeliveryWaybillGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\CalculationGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/CalculationGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\CargoType' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/CargoType.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\CargoTypesGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/CargoTypesGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\CitiesGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/CitiesGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\City' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/City.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\CityGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/CityGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\CityShort' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/CityShort.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\Dimensions' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/Dimensions.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\Error' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/Error.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\PackCalculate' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/PackCalculate.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\PackListGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/PackListGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\Packing' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/Packing.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\Redelivery' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/Redelivery.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\Response' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/Response.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\Warehouse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/Warehouse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\WarehouseShort' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/WarehouseShort.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\WarehouseType' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/WarehouseType.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\WarehouseTypesGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/WarehouseTypesGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Delivery\\WarehousesGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Delivery/WarehousesGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Error\\Error' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Error/Error.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Error\\Fatal' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Error/Fatal.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Error\\Processing' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Error/Processing.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Error\\Validation' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Error/Validation.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\PaymentDeleteResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/PaymentDeleteResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\PaymentPostResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/PaymentPostResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\PaymentPutResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/PaymentPutResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\Response' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/Response.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\SessionDeleteResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/SessionDeleteResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\SessionGetResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/SessionGetResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Response\\SessionPostResponse' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Response/SessionPostResponse.php',
+        'Novapay\\Payment\\SDK\\Schema\\Schema' => __DIR__ . '/../..' . '/system/library/SDK/Schema/Schema.php',
+        'Novapay\\Payment\\SDK\\Security\\RSA' => __DIR__ . '/../..' . '/system/library/SDK/Security/RSA.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitce6d06055d7daec1fd5cb0f5b4d828fe::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitce6d06055d7daec1fd5cb0f5b4d828fe::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitce6d06055d7daec1fd5cb0f5b4d828fe::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitb98105042631c42d919aee035155c0c3::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitb98105042631c42d919aee035155c0c3::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitb98105042631c42d919aee035155c0c3::$classMap;
 
         }, null, ClassLoader::class);
     }

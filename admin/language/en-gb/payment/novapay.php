@@ -65,4 +65,7 @@ $_['error_private_key'] = 'Private key required';
 $_['error_success_url'] = 'Success url required';
 $_['error_fail_url'] = 'Fail url required';
 $_['error_key'] = 'Invalid keys';
-
+$_['entry_is_clean_cart'] = 'Clean cart before redirect';
+$_['help_success_url'] = 'Default: ';
+$_['help_fail_url'] = 'Default: ';
+$_['entry_postback_url'] = 'Postback: ';

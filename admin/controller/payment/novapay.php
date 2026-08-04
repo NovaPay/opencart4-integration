@@ -5,8 +5,7 @@ require_once(DIR_EXTENSION . 'novapay/vendor/autoload.php');
 
 use DateTime;
 use Opencart\System\Library\Log;
-
-require_once(DIR_EXTENSION . 'novapay/vendor/autoload.php');
+use Opencart\System\Library\Url;
 
 class Novapay extends \Opencart\System\Engine\Controller {
 
@@ -47,6 +46,16 @@ class Novapay extends \Opencart\System\Engine\Controller {
         $data['entry_success_url_help'] = $this->language->get('entry_success_url_help');
         $data['entry_fail_url'] = $this->language->get('entry_fail_url');
         $data['entry_fail_url_help'] = $this->language->get('entry_fail_url_help');
+        $data['entry_is_clean_cart'] = $this->language->get('entry_is_clean_cart');
+        $data['entry_postback_url'] = $this->language->get('entry_postback_url');
+
+		$queryArgs = [];
+
+		$catalog_url = new Url(HTTP_SERVER);
+
+        $data['help_success_url'] = $this->language->get('help_success_url') . $catalog_url->link('extension/novapay/payment/novapay.success', $queryArgs, true);
+        $data['help_fail_url'] = $this->language->get('help_fail_url') . $catalog_url->link('extension/novapay/payment/novapay.failed', $queryArgs, true);
+        $data['help_postback_url'] = $catalog_url->link('extension/novapay/payment/novapay.postBack', '', true);
 
         $data['text_test_mode'] = $this->language->get('text_test_mode');
         $data['entry_is_test_mode'] = $this->language->get('is_test_mode');
@@ -80,6 +89,7 @@ class Novapay extends \Opencart\System\Engine\Controller {
         $data['payment_novapay_payment_is_hold'] = $this->config->get('payment_novapay_payment_is_hold');
         $data['payment_novapay_payment_is_test_mode'] = $this->config->get('payment_novapay_payment_is_test_mode');
         $data['payment_novapay_payment_is_log'] = $this->config->get('payment_novapay_payment_is_log');
+        $data['payment_novapay_payment_is_clean_cart'] = $this->config->get('payment_novapay_payment_is_clean_cart');
 
         $data['payment_novapay_payment_Payment_Created_status_id'] = $this->config->get('payment_novapay_payment_Payment_Created_status_id');
         $data['payment_novapay_payment_Payment_Expired_status_id'] = $this->config->get('payment_novapay_payment_Payment_Expired_status_id');
@@ -115,13 +125,12 @@ class Novapay extends \Opencart\System\Engine\Controller {
 
         if ($this->request->post['payment_novapay_payment_public_key'] && $this->request->post['payment_novapay_payment_private_key']) {
             try {
-
                 $rsa = new \Novapay\Payment\SDK\Security\RSA(
                     'semple data',
                     $this->request->post['payment_novapay_payment_private_key'],
                     $this->request->post['payment_novapay_payment_public_key']
                 );
-            } catch (\Throwable $e) {
+            } catch (\InvalidArgumentException $e) {
                 $json['error']['warning'] = $this->language->get('error_key');
             }
         }
@@ -216,7 +225,7 @@ class Novapay extends \Opencart\System\Engine\Controller {
 				\Novapay\Payment\SDK\Model\Model::enableLiveMode();
 			}
 
-			 \Novapay\Payment\SDK\Model\Model::setPrivateKey($this->config->get('payment_novapay_payment_private_key'));
+			\Novapay\Payment\SDK\Model\Model::setPrivateKey($this->config->get('payment_novapay_payment_private_key'));
 			\Novapay\Payment\SDK\Model\Model::setPublicKey($this->config->get('payment_novapay_payment_public_key'));
 			\Novapay\Payment\SDK\Model\Model::setMerchantId($this->config->get('payment_novapay_payment_merchant_id'));
 
@@ -277,9 +286,10 @@ SQL;
 						. $this->config->get('payment_novapay_payment_Payment_Holded_status_id')
 						. "' WHERE order_id = '" . $orderId . "'"
 					);
+					$comment = 'Success: Hold confirmed ' . $this->request->post['amount'];
 					$sql = <<<SQL
 INSERT INTO {$prefix}order_history (order_id, order_status_id, notify, comment, date_added)
-VALUES ($orderId, {$this->config->get('payment_novapay_payment_Payment_Holded_status_id')}, 0, 'Success: ' . $this->request->post['amount'], '{$date_added}')
+VALUES ($orderId, {$this->config->get('payment_novapay_payment_Payment_Holded_status_id')}, 0, '$comment', '{$date_added}')
 SQL;
 					$this->db->query($sql);
 				}
@@ -289,16 +299,17 @@ SQL;
 
 			}
 
-			if ($error !== '') {
-				$link = $this->url->link(
-					'sale/order.info',
-					[
-						'user_token' => $this->session->data['user_token'],
-						'order_id' => $orderId,
-						'error' => $error,
+			$link = $this->url->link(
+				'sale/order.info',
+				[
+					'user_token' => $this->session->data['user_token'],
+					'order_id' => $orderId,
+					'error' => $error,
 
-					], true
-				);
+				], true
+			);
+
+			if ($error !== '') {
 				$this->session->data['error_warning'] = $error;
 				$this->response->redirect($link);
 			} else {

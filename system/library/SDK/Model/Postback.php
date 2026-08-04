@@ -2,9 +2,9 @@
 /**
  * Postback model class.
  * Processes postback request from API.
- * 
+ *
  * PHP version 7.X
- * 
+ *
  * @category SDK
  * @package  NovaPay
  * @author   NovaPay <acquiring@novapay.ua>
@@ -22,7 +22,7 @@ use Novapay\Payment\SDK\Security\RSA;
 /**
  * Postback model class.
  * Processes postback request from API.
- * 
+ *
  * @category SDK
  * @package  NovaPay
  * @author   NovaPay <acquiring@novapay.ua>
@@ -41,7 +41,7 @@ class Postback extends Model
 
     /**
      * Postback constructor.
-     * 
+     *
      * @param string $body    Request body.
      * @param array  $headers Request headers.
      * @param string $method  Request method.
@@ -49,10 +49,10 @@ class Postback extends Model
      * @param string $version HTTP version.
      */
     public function __construct(
-        $body = '', 
-        array $headers = [], 
-        $method = 'GET', 
-        $code = 200, 
+        $body = '',
+        array $headers = [],
+        $method = 'GET',
+        $code = 200,
         $version = 'HTTP/1.1'
     ) {
         parent::__construct();
@@ -81,9 +81,9 @@ class Postback extends Model
                    (isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '/');
             static::trace(
                 $this->toCurl(
-                    $this->getRequest(), 
-                    $method, 
-                    $uri, 
+                    $this->getRequest(),
+                    $method,
+                    $uri,
                     $head->headers
                 )
             );
@@ -92,9 +92,9 @@ class Postback extends Model
 
     /**
      * Decodes (creates) session instance from postback request.
-     * 
+     *
      * @param PostbackPostRequest $request Postback request.
-     * 
+     *
      * @return Session                     Session object.
      */
     protected function decodeSession(PostbackPostRequest $request)
@@ -108,9 +108,9 @@ class Postback extends Model
 
     /**
      * Sets session instance here.
-     * 
+     *
      * @param Session $session Session object.
-     * 
+     *
      * @return self            Returns $this.
      */
     public function setSession(Session $session)
@@ -121,7 +121,7 @@ class Postback extends Model
 
     /**
      * Returns session retrieved from postback call.
-     * 
+     *
      * @return Session Session instance.
      */
     public function getSession()
@@ -131,17 +131,19 @@ class Postback extends Model
 
     /**
      * Verifies the data with the signature.
-     * 
+     *
      * @return bool TRUE if signature verified, otherwise FALSE.
      */
-    public function verify()
+    public function verify($algorithm)
     {
         $key = new RSA(
             $this->body,
-            '',
-            static::getPublicKey() 
-                ? static::getPublicKey() 
-                : static::getPublicKeyFile()
+			static::getPrivateKey(),
+            static::getPublicKey(),
+            null,
+            null,
+            null,
+            $algorithm
         );
         return $key->verify($this->sign);
     }

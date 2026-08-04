@@ -8,3 +8,10 @@ $_['text_description'] = '';
 $_['text_title'] = 'Оплата через НоваПей';
 
 $_['entry_pay_phone'] = '+380XXXXXXXXX';
+
+
+$_['text_basket'] = 'Shopping Cart';
+$_['text_checkout'] = 'Checkout';
+$_['text_success']  = 'Success';
+$_['text_failed']  = 'Failed Payment';
+$_['text_success']  = 'Success Payment';
