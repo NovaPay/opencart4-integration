@@ -85,6 +85,12 @@
                   </div>
                 </div>
                 <div class="row mb-3 required">
+                  <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_recipient_identifier }}</label>
+                  <div class="col-sm-10">
+                    <input type="text" name="payment_novapay_payment_recipient_identifier" value="{{ payment_novapay_payment_recipient_identifier }}" id="input-sort-order" class="form-control"/>
+                  </div>
+                </div>
+                <div class="row mb-3 required">
                   <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_public_key }}</label>
                   <div class="col-sm-10">
                     <textarea name="payment_novapay_payment_public_key" id="input-vendor" class="form-control">{{ payment_novapay_payment_public_key }}</textarea>
@@ -115,15 +121,6 @@
                   </div>
                 </div>
                 <div class="row mb-3">
-                  <label for="payment_novapay_payment_is_clean_cart" class="col-sm-2 col-form-label">{{ entry_is_clean_cart }}</label>
-                  <div class="col-sm-10">
-                    <div class="form-check form-switch form-switch-lg">
-                      <input type="hidden" name="payment_novapay_payment_is_clean_cart" value="0"/>
-                      <input type="checkbox" name="payment_novapay_payment_is_clean_cart" value="1" id="input-status" class="form-check-input"{% if payment_novapay_payment_is_clean_cart %} checked{% endif %}/>
-                    </div>
-                  </div>
-                </div>
-                <div class="row mb-3">
                   <label for="payment_novapay_payment_success_url" class="col-sm-2 col-form-label">{{ entry_success_url }}</label>
                   <div class="col-sm-10">
                     <input type="text" name="payment_novapay_payment_success_url" value="{{ payment_novapay_payment_success_url }}" placeholder="" id="payment_novapay_payment_success_url" class="form-control"/>
@@ -135,6 +132,12 @@
                   <div class="col-sm-10">
                     <input type="text" name="payment_novapay_payment_fail_url" value="{{ payment_novapay_payment_fail_url }}" placeholder="" id="payment_novapay_payment_fail_url" class="form-control"/>
                     <div class="form-text">{{ help_fail_url }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="payment_novapay_payment_success_redirect_timeout" class="col-sm-2 col-form-label">{{ entry_success_redirect_timeout }}</label>
+                  <div class="col-sm-10">
+                    <input type="number" min="0" step="1" name="payment_novapay_payment_success_redirect_timeout" value="{{ payment_novapay_payment_success_redirect_timeout }}" id="payment_novapay_payment_success_redirect_timeout" class="form-control"/>
                   </div>
                 </div>
                 <div class="row mb-3">
@@ -184,6 +187,16 @@
                     <select name="payment_novapay_payment_Payment_Holded_status_id" id="input-order-status4" class="form-select">
                       {% for order_status in order_statuses %}
                         <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_novapay_payment_Payment_Holded_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-order-status4" class="col-sm-2 col-form-label">{{ entry_order_status_Hold_confirmed }}</label>
+                  <div class="col-sm-10">
+                    <select name="payment_novapay_payment_Payment_Hold_confirmed_status_id" id="input-order-status4" class="form-select">
+                      {% for order_status in order_statuses %}
+                        <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_novapay_payment_Payment_Hold_confirmed_status_id %} selected{% endif %}>{{ order_status.name }}</option>
                       {% endfor %}
                     </select>
                   </div>

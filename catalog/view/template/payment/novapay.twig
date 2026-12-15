@@ -1,7 +1,7 @@
- <legend>{{ heading_title }}</legend>
-{#    <div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i></div>#}
+ <legend><img src="/image/novapay/payment/novapay-logo.png" alt="{{ heading_title }}" title="{{ heading_title }}" class="novapay-module-image" /></legend>
+{#<div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i></div>#}
     <div>{{ text_content }}</div>
-    <form action="{{ action }}" id="novapay-payment", method="post">
+    <form action="{{ action }}" id="novapay-payment" method="post">
       <fieldset>
         <input type="hidden" name="token" value="{{ token }}" />
         <input type="hidden" name="order_id" value="{{ order_id }}" />
@@ -9,7 +9,7 @@
         <div class="required">
           <label for="input-pay-phone" class="form-label">{{ entry_pay_phone }}</label>
           <input type="text" name="entry_pay_phone" value="{{ pay_phone }}" placeholder="{{ entry_pay_phone }}" id="input-pay-phone" class="form-control"/>
-          <div id="input-pay-phone" class="invalid-pay-phone"></div>
+          <div class="invalid-pay-phone"></div>
         </div>
 
 

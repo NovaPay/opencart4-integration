@@ -14,3 +14,15 @@
     {{ column_right }}</div>
 </div>
 {{ footer }}
+
+<script>
+// If we arrived here from an external payment frame and haven't bounced once yet:
+if (!sessionStorage.getItem('oc_fail_reloaded')) {
+    sessionStorage.setItem('oc_fail_reloaded', '1');
+    // Force a top-level same-origin navigation so the browser sends the OCSESSID cookie
+    window.top.location.replace(window.location.href);
+} else {
+    // Clear the flag so future failed payments will also bounce properly
+    sessionStorage.removeItem('oc_fail_reloaded');
+}
+</script>

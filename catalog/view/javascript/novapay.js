@@ -5,7 +5,6 @@
     var Novapay = {
         init: function() {
             this.bindEvents();
-            console.log('Novapay Payment module initialized');
         },
 
         bindEvents: function() {
@@ -16,13 +15,12 @@
         handleClick: function(e) {
             e.preventDefault();
             var $target = $(e.currentTarget);
-            console.log('Novapay Payment button clicked:', $target);
+            
         },
 
         handleChange: function(e) {
             var $target = $(e.currentTarget);
             var value = $target.val();
-            console.log('Novapay Payment input changed:', value);
         },
 
         ajax: function(url, data, callback) {
@@ -32,7 +30,7 @@
                 data: data,
                 dataType: 'json',
                 beforeSend: function() {
-                    console.log('AJAX request started');
+                    
                 },
                 success: function(response) {
                     if (callback && typeof callback === 'function') {

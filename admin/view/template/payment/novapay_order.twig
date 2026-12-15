@@ -1,33 +1,351 @@
-<div style="display: flex;flex-wrap: wrap">
-    {% if isHold %}
+<div id="novapay-order-block" data-refresh-url="{{ order_block_url }}" style="display: flex;flex-wrap: wrap">
+    
+     <table class="table table-bordered">
+        <tr>
+            <td>{{ entry_session_id }}:</td> <td>{{ novapay_id }}</td>
+        </tr>
+
+        <tr>
+            <td>{{ entry_is_hold }}:</td> <td>{% if isHold %} {{hold_yes}} {% else %} {{hold_no}} {% endif %}</td>
+        </tr>
+
+        {% if holded_amount > 0 %}
+        <tr>
+            <td>{{ entry_holded_amount }}:</td> <td>{{holded_amount}} </td>
+        </tr>
+        {% endif %}
+
+        {% if refunded_amount > 0 %}    
+        <tr >
+            <td>{{ entry_refunded_amount }}:</td> <td>{{refunded_amount}}</td> 
+        </tr>
+        {% endif %}
+
+        <tr>
+            <td>{{ entry_payment_status }}:</td> <td>{{ novapay_status }}</td>
+        </tr>
+    </table> 
+
+    {% if show_complete_hold %}
         <div style="margin:10px;display: flex; align-items: center;width:100%;">
             <input style="height: 36px; margin-right: 10px; width: 138px;padding-left: 10px" name="confirm-hold-amount" type="number" pattern="[0-9]+([\.,][0-9]+)?" step="0.01" value="{{ total }}">
             <button name="novapay-confirm-hold" class="novapay-butt btn btn-danger">{{complete_name}}</button>
         </div>
     {% endif %}
-    <div style="margin:10px;display: flex; align-items: center;width:100%;">
-        <button name="novapay-cancel-payment" class="novapay-butt btn btn-danger">{{cancel_name}}</button>
-    </div>
+    {% if show_refund %}
+      {%if show_refund_by_items %}
+        {% if (order_products or shipping_total > 0) %}
+            <div id="refund-items" class="table-responsive" style="margin:10px;width:100%;">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>{{ entry_refund_product }}</th>
+                            <th>{{ entry_refund_unit_price }}</th>
+                            <th>{{ entry_refund_quantity }}</th>
+                            <th>{{ entry_refund_item_amount }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in order_products %}
+                            <tr class="refund-item">
+                                <td>{{ product.name }}</td>
+                                <td>{{ product.price }}</td>
+                                <td>
+                                    <input
+                                        class="refund-item-quantity"
+                                        type="number"
+                                        min="0"
+                                        max="{{ product.quantity }}"
+                                        step="1"
+                                        value="0"
+                                        data-max-quantity="{{ product.quantity }}"
+                                        data-unit-price="{{ product.price }}"
+                                        data-item-id="{{ product.order_product_id }}"
+                                        data-item-name="{{ product.name }}"
+                                        style="width:100px;">
+                                </td>
+                                <td>
+                                    <input
+                                        class="refund-item-amount"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value="0"
+                                        {% if product.quantity == 0 %}disabled{% endif %}
+                                        style="width:120px;">
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        {% if shipping_total > 0 %}
+                            <tr class="refund-item">
+                                <td>{{ shipping_title }}</td>
+                                <td>{{ shipping_total }}</td>
+                                <td>
+                                    <input
+                                        id="refund-shipping-quantity"
+                                        class="refund-item-quantity"
+                                        type="number"
+                                        min="0"
+                                        max="1"
+                                        step="1"
+                                        value="0"
+                                        data-max-quantity="1"
+                                        data-unit-price="{{ shipping_total }}"
+                                        data-item-id="shipping"
+                                        data-item-name="{{ shipping_title }}"
+                                        style="width:100px;">
+                                </td>
+                                <td>
+                                    <input
+                                        class="refund-item-amount"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value="0"
+                                        style="width:120px;">
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+       {%endif %} 
+        <div style="margin:10px;display: flex; align-items: center;width:100%;">
+            <label for="refund-amount" style="{% if not show_refund_by_items %} display: none;{% endif %} margin-right:10px;">{{ entry_refund_amount }}</label>
+            <input id="refund-amount" style="{% if not show_refund_by_items %} display: none;{% endif %} height: 36px; margin-right: 10px; width: 138px;padding-left: 10px " name="refund-amount" type="number" min="0" pattern="[0-9]+([\.,][0-9]+)?" step="0.01"
+                {% if holded_amount > 0 %}max="{{ holded_amount }}"{% endif %}
+                {% if holded_amount > 0 and holded_amount < total %} value="{{ holded_amount }}" {% else %} value="{{ total }}" {% endif %} readonly >
+            <button name="novapay-refund" class="novapay-butt btn btn-danger">{{refund_name}}</button>
+        </div>
+    {% endif %}
+    {% if show_refund_banner %}
+        <div style="color:red;">{{ refund_banner }}</div>
+    {% endif %}
+    {% if refund_details.items %}
+        <table class="table table-bordered" style="margin-top:10px;">
+            <thead>
+                <tr>
+                    <th>{{ entry_refund_product }}</th>
+                    <th>{{ entry_refund_quantity }}</th>
+                    <th>{{ entry_refund_item_amount }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in refund_details.items %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.amount is defined ? item.amount : '' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            {% if refund_details.amount is defined %}
+                <tfoot>
+                    <tr>
+                        <th colspan="2">{{ entry_refund_amount }}</th>
+                        <td>{{ refund_details.amount }}</td>
+                    </tr>
+                </tfoot>
+            {% endif %}
+        </table>
+    {% endif %}
 </div>
 <form method="POST" id="updateForm" action="{{ action_url }}">
     <input type="hidden" name="order_id" value="{{ order_id }}"/>
+    <input type="hidden" name="payment_system_public_id" value="{{ payment_system_public_id }}" />
     <input type="hidden" name="button_name" value="" />
     <input type="hidden" name="amount" value="" />
+    <input type="hidden" name="refund_details" value="" />
     <input type="hidden" name="total" value="{{ total }}" />
+    <input type="hidden" name="holded_amount" value="{{ holded_amount }}" />
     <input type="hidden" name="user_token" value="{{ user_token }}" />
 </form>
+
 <script type="text/javascript"><!--
-    $(".novapay-butt").bind('click', function () {
+    var refundTotalOverridden = false;
+
+    function updateRefundAmount() {
+        refundTotalOverridden = false;
+        var amount = 0;
+        var hasInvalidAmount = false;
+
+        $('.refund-item-amount').each(function() {
+            var rawAmount = String($(this).val()).trim();
+            if (rawAmount === '') {
+                return;
+            }
+
+            var itemAmount = parseFloat(rawAmount.replace(',', '.'));
+
+            if (isNaN(itemAmount) || itemAmount < 0) {
+                hasInvalidAmount = true;
+                return;
+            }
+
+            amount += Math.round(itemAmount * 100);
+        });
+
+        $('[name="refund-amount"]').val(
+            hasInvalidAmount ? '' : (amount / 100).toFixed(2)
+        );
+    }
+
+    $(document).off('click.novapayOrder', '.novapay-butt').on('click.novapayOrder', '.novapay-butt', function () {
         $('[name="button_name"]').val($(this).attr('name'));
         if($(this).attr('name') === 'novapay-confirm-hold') {
             var amount_price = parseFloat($('[name="confirm-hold-amount"]').val().replace(',', '.'));
-            if((amount_price === '' || !(amount_price > 0)) || amount_price > parseFloat($('[name="total"]').val()).toFixed(2)) {
-                $('[name="amount-price"]').css('border', '1px solid red');
+            if((amount_price <= 0)) {
+                $('[name="confirm-hold-amount"]').css('border', '1px solid red');
+                alert('Сума підтвердження утримання повинна бути більше нуля')
                 return;
-            } else $('[name="amount"]').val(amount_price);
+            }
+
+            if(amount_price > parseFloat($('[name="total"]').val()).toFixed(2)) {
+                $('[name="confirm-hold-amount"]').css('border', '1px solid red');
+                alert('Сума підтвердження утримання не може бути більша за суму замовлення')
+                return;
+            }
+            
+            $('[name="amount"]').val(amount_price);
         }
+
+        if($(this).attr('name') === 'novapay-refund') {
+            var amount_price = parseFloat($('[name="refund-amount"]').val().replace(',', '.'));
+            if(isNaN(amount_price) || amount_price < 0) {
+                $('[name="refund-amount"]').css('border', '1px solid red');
+                alert('Сума повернення має бути нуль або більше')
+                return;
+            }
+
+            if(amount_price === 0) {
+                if (!confirm('Відбудеться повне повернення')) {
+                    return;
+                }
+
+                $('.refund-item-quantity').each(function() {
+                    var maxQuantity = parseInt($(this).attr('data-max-quantity'), 10);
+                    $(this).val(maxQuantity);
+                    $(this).closest('tr').find('.refund-item-amount').prop('disabled', false);
+                });
+
+                var holdedAmount = parseFloat($('[name="holded_amount"]').val());
+                var orderTotal = parseFloat($('[name="total"]').val());
+                amount_price = holdedAmount > 0 && holdedAmount < orderTotal
+                    ? holdedAmount
+                    : orderTotal;
+                $('[name="refund-amount"]').val(amount_price.toFixed(2));
+                refundTotalOverridden = true;
+            }
+
+            if(amount_price > parseFloat($('[name="total"]').val()).toFixed(2)) {
+                $('[name="refund-amount"]').css('border', '1px solid red');
+                alert('Сума повернення не може бути більша за суму замовлення')
+                return;
+            }
+
+            {% if isHold %}
+                let holded_amount = parseFloat($('[name="holded_amount"]').val()).toFixed(2);
+                if(holded_amount > 0 && amount_price > parseFloat($('[name="holded_amount"]').val()).toFixed(2)) {
+                    $('[name="refund-amount"]').css('border', '1px solid red');
+                    alert('Сума повернення не може бути більша за суму утримання')
+                    return;
+                }
+            {% endif %}
+
+            $('[name="amount"]').val(amount_price);
+            var refundItems = [];
+            $('.refund-item-quantity').not('#refund-shipping-quantity').each(function() {
+                var quantity = parseInt($(this).val(), 10);
+                if (quantity > 0) {
+                    var rawAmount = String($(this).closest('tr').find('.refund-item-amount').val()).trim();
+                    refundItems.push({
+                        item_id: $(this).attr('data-item-id'),
+                        name: $(this).attr('data-item-name'),
+                        quantity: quantity,
+                        amount: refundTotalOverridden || rawAmount === ''
+                            ? ''
+                            : Math.round(parseFloat(rawAmount.replace(',', '.')) * 100) / 100
+                    });
+                }
+            });
+            var shippingQuantity = parseInt($('#refund-shipping-quantity').val(), 10);
+            if (shippingQuantity > 0) {
+                var rawShippingAmount = String($('#refund-shipping-quantity').closest('tr').find('.refund-item-amount').val()).trim();
+                refundItems.push({
+                    item_id: 'shipping',
+                    name: $('#refund-shipping-quantity').attr('data-item-name'),
+                    quantity: shippingQuantity,
+                    amount: refundTotalOverridden || rawShippingAmount === ''
+                        ? ''
+                        : Math.round(parseFloat(rawShippingAmount.replace(',', '.')) * 100) / 100
+                });
+            }
+            $('[name="refund_details"]').val(JSON.stringify({
+                amount: amount_price,
+                items: refundItems
+            }));
+        }
+
         $('#updateForm').submit();
         $('#updateForm').removeAttr('target');
+    });
+    $(document).off('input.novapayOrder', '[name="refund-amount"]').on('input.novapayOrder', '[name="refund-amount"]', function() {
+        refundTotalOverridden = true;
+    });
+    $(document).off('input.novapayOrder change.novapayOrder', '.refund-item-quantity')
+        .on('input.novapayOrder change.novapayOrder', '.refund-item-quantity', function() {
+            var maxQuantity = parseInt($(this).attr('data-max-quantity'), 10);
+            var quantity = parseInt($(this).val(), 10);
+            var unitPrice = Math.round(parseFloat($(this).attr('data-unit-price')) * 100);
+
+            if (isNaN(quantity)) {
+                quantity = 0;
+            }
+
+            quantity = Math.min(Math.max(quantity, 0), maxQuantity);
+            $(this).val(quantity);
+            $(this).closest('tr').find('.refund-item-amount')
+                .val((unitPrice * quantity / 100).toFixed(2))
+                .prop('disabled', quantity === 0);
+
+            updateRefundAmount();
+        });
+    $(document).off('input.novapayOrder change.novapayOrder', '.refund-item-amount')
+        .on('input.novapayOrder change.novapayOrder', '.refund-item-amount', updateRefundAmount);
+
+    function reloadNovapayOrderBlock() {
+        var block = $('#novapay-order-block');
+        if (block.length) {
+            block.load(block.attr('data-refresh-url') + ' #novapay-order-block > *');
+        }
+    }
+
+    if ($('#refund-items').length) {
+        updateRefundAmount();
+        var holdedAmount = parseFloat($('[name="holded_amount"]').val());
+        var orderTotal = parseFloat($('[name="total"]').val());
+        if (holdedAmount > 0 && holdedAmount < orderTotal) {
+            $('[name="refund-amount"]').val(holdedAmount.toFixed(2));
+            refundTotalOverridden = true;
+        }
+    }
+    $(document).off('ajaxSuccess.novapayOrder').on('ajaxSuccess.novapayOrder', function(event, xhr, settings) {
+        if (settings.url) {
+            var requestUrl = new URL(settings.url, window.location.href);
+            if (requestUrl.searchParams.get('route') !== 'sale/order.call'
+                || requestUrl.searchParams.get('call') !== 'history_add') {
+                return;
+            }
+
+            reloadNovapayOrderBlock();
+        }
+    });
+    $(document).off('shown.bs.tab.novapayOrder').on('shown.bs.tab.novapayOrder', '[data-bs-toggle="tab"]', function(event) {
+        var tabPane = $($(event.target).attr('href'));
+        if (tabPane.has('#novapay-order-block').length) {
+            reloadNovapayOrderBlock();
+        }
     });
     setTimeout(function() {
         var name = $('#history tbody tr:first td:eq(2)').text();

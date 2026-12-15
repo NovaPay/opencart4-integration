@@ -20,7 +20,7 @@ class Novapay extends \Opencart\System\Engine\Model
 			'name' => $this->language->get('heading_title'),
 			'option' => $option_data,
 			'terms' => '',
-			'sort_order' => $this->config->get('payment_novapay_payment_checkout_sort_order')
+			'sort_order' => (int)$this->config->get('payment_novapay_payment_checkout_sort_order')
 		];
 
 		return $method_data;

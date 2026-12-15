@@ -86,3 +86,20 @@
         margin: 5px 0;
     }
 }
+
+label[for="input-payment-method-novapay-novapay"] {
+    align-items: center;
+}
+
+label[for="input-payment-method-novapay-novapay"]::before {
+  content: "";
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background-image: url("/extension/novapay/image/novapay/payment/novapay-logo-menu.svg");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  flex-shrink: 0;
+  margin-bottom: -7px;
+}

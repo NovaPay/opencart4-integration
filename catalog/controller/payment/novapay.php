@@ -4,9 +4,21 @@ namespace Opencart\Catalog\Controller\Extension\Novapay\Payment;
 use Opencart\System\Library\Log;
 use Opencart\System\Library\Url;
 
-require_once(DIR_EXTENSION . 'novapay/vendor/autoload.php');
+require_once(DIR_EXTENSION . 'novapay/system/library/novapay-payment/Novapay/ApiClient.php');
+require_once(DIR_EXTENSION . 'novapay/system/library/novapay-payment/Novapay/Request/GetStatus.php');
+require_once(DIR_EXTENSION . 'novapay/system/library/novapay-payment/Novapay/Request/Session.php');
+require_once(DIR_EXTENSION . 'novapay/system/library/novapay-payment/Novapay/Request/Payment.php');
+require_once(DIR_EXTENSION . 'novapay/system/library/novapay-payment/Novapay/Request/CompleteHold.php');
+require_once(DIR_EXTENSION . 'novapay/system/library/novapay-payment/Novapay/Request/VoidSession.php');
 
-class Novapay extends \Opencart\System\Engine\Controller {
+use Novapay\Api\ApiClient;
+
+class Novapay extends \Opencart\System\Engine\Controller 
+{
+
+	public function addStyle(string &$route, array &$args): void {
+        $this->document->addStyle('extension/novapay/catalog/view/stylesheet/novapay.css');
+    }
 
     public function index(): string {
         if (!$this->config->get('payment_novapay_status')) {
@@ -15,8 +27,8 @@ class Novapay extends \Opencart\System\Engine\Controller {
 
         $this->load->language('extension/novapay/payment/novapay');
 
-        $this->document->addStyle('catalog/view/stylesheet/novapay.css');
-        $this->document->addScript('catalog/view/javascript/novapay.js');
+        // $this->document->addStyle('extension/novapay/catalog/view/stylesheet/novapay.css');
+        // $this->document->addScript('extension/novapay/catalog/view/javascript/novapay.js');
         $data['heading_title'] = $this->language->get('heading_title');
         $data['text_content'] = $this->language->get('text_content');
 
@@ -27,6 +39,7 @@ class Novapay extends \Opencart\System\Engine\Controller {
         $data['button_confirm'] = $this->language->get('button_confirm');
         $data['token_error'] = $this->language->get('token_error');
         $data['order_id'] = $this->session->data['order_id'];
+		$data['language'] = $this->session->data['language'] ?? $this->config->get('config_language');
 
         return $this->load->view('extension/novapay/payment/novapay', $data);
     }
@@ -35,123 +48,97 @@ class Novapay extends \Opencart\System\Engine\Controller {
 	{
 		$this->load->language('extension/novapay/payment/novapay');
 
+		$logingEnabled = true;
+		if (1 !== (int)$this->config->get('payment_novapay_payment_is_log')) {
+            $logingEnabled = false;
+        }
+
+		$this->apiClient = new ApiClient(
+            	$this->config->get('payment_novapay_payment_public_key'),
+            	$this->config->get('payment_novapay_payment_private_key'),
+            	!$this->config->get('payment_novapay_payment_is_test_mode')
+        );
+
 		$json = [];
 
 		$orderId = $this->session->data['order_id'];
 
 		$this->load->model('checkout/order');
 
-		if ($this->config->get('payment_novapay_payment_is_test_mode')) {
-			\Novapay\Payment\SDK\Model\Model::disableLiveMode();
-		} else {
-			\Novapay\Payment\SDK\Model\Model::enableLiveMode();
-		}
-
-		\Novapay\Payment\SDK\Model\Model::setPrivateKey($this->config->get('payment_novapay_payment_private_key'));
-		\Novapay\Payment\SDK\Model\Model::setPublicKey($this->config->get('payment_novapay_payment_public_key'));
-		\Novapay\Payment\SDK\Model\Model::setMerchantId($this->config->get('payment_novapay_payment_merchant_id'));
-
 		$postback_url = $this->url->link(
 			'extension/novapay/payment/novapay.postBack', '', true
 		);
 
-		$queryArgs = [
-			'language' => $this->config->get('config_language'),
-			'orderId' => $orderId,
-		];
+		$queryArgs = [];
 
 		$success_url = $this->config->get('payment_novapay_payment_success_url') !== ""
 			? $this->config->get('payment_novapay_payment_success_url')
 			: $this->url->link('extension/novapay/payment/novapay.success', $queryArgs, true);
-        //extension/novapay/payment/novapay.success
 
 		$fail_url = $this->config->get('payment_novapay_payment_fail_url')  !== ""
 			? $this->config->get('payment_novapay_payment_fail_url')
 			: $this->url->link('extension/novapay/payment/novapay.failed', $queryArgs, true);
 
-		$callback = new \Novapay\Payment\SDK\Schema\Callback($postback_url, $success_url, $fail_url);
-
 		$order = $this->model_checkout_order->getOrder($orderId);
 
+		// Ensure oc_order reflects NovaPay if the user switched payment methods back and forth
+		if (isset($this->session->data['payment_method']) && $this->session->data['payment_method']['code'] === 'novapay.novapay') {
+			if ($order['payment_method'] !== 'novapay.novapay') {
+				$this->db->query("UPDATE `" . DB_PREFIX . "order` SET 
+					`payment_method` = '" . $this->db->escape(json_encode($this->session->data['payment_method'])) . "'
+					WHERE `order_id` = '" . (int)$orderId . "'");
+				$order = $this->model_checkout_order->getOrder($orderId);
+			}
+		}
+
+
 		if (!$this->request->post['entry_pay_phone']) {
-			$json['error']['warning'] = 'NovaPay: pay phone required';
+			$json['error']['warning'] = $this->language->get('NovaPay: pay phone required');
 			$this->response->addHeader('Content-Type: application/json');
 			$this->response->setOutput(json_encode($json));
 			return;
 		}
 
-		$ukrNumberStr = $this->request->post['entry_pay_phone'];
-        $ukrNumberStr = preg_replace('/[^0-9]/', '', $ukrNumberStr);
-
-        $validPhoneNumber = false;
-
-        if (strpos($ukrNumberStr, '380') !== 0 && strlen($ukrNumberStr) === 9) {
-            $validPhoneNumber = true;
-            $ukrNumberStr = "380" . $ukrNumberStr;
-        }
-        if (!$validPhoneNumber && strpos($ukrNumberStr, '38') !== 0 && strlen($ukrNumberStr) === 10) {
-            $validPhoneNumber = true;
-            $ukrNumberStr = "38" . $ukrNumberStr;
-        }
-        if (!$validPhoneNumber && strpos($ukrNumberStr, '3') !== 0 && strlen($ukrNumberStr) === 11) {
-            $validPhoneNumber = true;
-            $ukrNumberStr = "3" . $ukrNumberStr;
-        }
-        if(!$validPhoneNumber && strlen($ukrNumberStr) === 12 && strpos($ukrNumberStr, '380') === 0) {
-            $validPhoneNumber = true;
-        }
-
-        if(!$validPhoneNumber) {
-            $json['error']['warning'] = 'NovaPay: not valid phone number. Phone number format is +380XXXXXXXXX';
-            $this->response->addHeader('Content-Type: application/json');
-            $this->response->setOutput(json_encode($json));
-            return;
-        }
-        $ukrNumberStr = "+" . $ukrNumberStr;
-
         $version = explode('.', VERSION);
         $version = $version[0] ?? 'undefined';
 
-		$session = new \Novapay\Payment\SDK\Model\Session();
-		$ok = $session->create(
-			\Novapay\Payment\SDK\Model\Model::getMerchantId(),
-			new \Novapay\Payment\SDK\Schema\Client(
-				$order['firstname'] ?? null,
-				$order['lastname'] ?? null,
-				'', //patronymic
-                $ukrNumberStr,
-				$order['email'] ?? null
-			),
-			new \Novapay\Payment\SDK\Schema\Metadata([
-                'order_id' => $orderId,
-                'source_name' => 'OpenCart',
-                'version' => $version,
-                'build' => VERSION
-                ]),
-			$callback
-		);
+		try {
+            $bodyParams = [
+                'merchant_id' => $this->config->get('payment_novapay_payment_merchant_id'),
+                'client_first_name' => isset($order['firstname']) ? $order['firstname'] : '',
+                'client_last_name' => isset($order['lastname']) ? $order['lastname'] : '',
+                'client_patronymic' => '',
+                'client_phone' => $this->request->post['entry_pay_phone'],
+                'client_email' => isset($order['email']) ? $order['email'] : '',
+                'metadata' => [
+                    'order_id' => $orderId,
+                    'source_name' => 'OpenCart',
+                    'version' => $version,
+                    'build' => VERSION
+                ],
+                'callback_url' => $postback_url,
+                'success_url' => $success_url,
+                'fail_url' => $fail_url,
+                'success_redirect_timeout' => $this->config->get('payment_novapay_payment_success_redirect_timeout')
+            ];
 
-		$this->customLog($session);
+            $sessionResponse = $this->apiClient->send('POST', '/session', $bodyParams);
 
-		if (!$ok) {
-			$res = $session->getResponse();
+            $sessionId = isset($sessionResponse['id']) ? $sessionResponse['id'] : null;
+            if ($logingEnabled) {
+                $this->customLog($this->apiClient->getFormattedLogData());
+            }
+        } catch (\Exception $e) {
+            $this->customLog($this->apiClient->getFormattedLogData());
+            $error = $this->language->get($e->getMessage());
+            $json['error'] = ['warning' => $error];
+            $this->response->addHeader('Content-Type: application/json');
+		    $this->response->setOutput(json_encode($json));
+            return;
+        }
 
-			$error = $res instanceof \Novapay\Payment\SDK\Schema\Response\Error\Error
-				? $res->getMessage()
-				: 'Cannot create payment session.';
-
-			$note = sprintf(
-				'NovaPay Error: "%s"',
-				$error
-			);
-
-			$json['error']['warning'] = $note;
-
-			$this->response->addHeader('Content-Type: application/json');
-			$this->response->setOutput(json_encode($json));
-
-			return;
-
+		if ($logingEnabled) {		
+			$this->customLog($this->apiClient->getFormattedLogData());
 		}
 
 		$this->load->model('account/order');
@@ -159,164 +146,174 @@ class Novapay extends \Opencart\System\Engine\Controller {
 
 		$items = [];
 		foreach ($products as $item) {
-			$items[] = new \Novapay\Payment\SDK\Schema\Product(
-				$item['name'], $item['price'], $item['total'] / $item['price']);
+			if ((float)$item['price'] <= 0) {
+				continue;
+			}
+
+			$base_product_price = $item['price'];
+            $converted_product_price = $this->currency->convert(
+                $base_product_price, 
+                $this->config->get('config_currency'), 
+                $this->session->data['currency']
+            );
+            $final_product_price = round($converted_product_price, 2);
+
+            $base_product_total = $item['total'];
+            $converted_product_total = $this->currency->convert(
+                $base_product_total, 
+                $this->config->get('config_currency'), 
+                $this->session->data['currency']
+            );
+            $final_product_total = round($converted_product_total, 2);
+
+			$items[] = [
+                'description' => $item['name'],
+                'count' => $final_product_total / $final_product_price,
+                'price' => $final_product_price
+            ];
 		}
 
-		if (isset($order['shipping_method'])) {
-			$items[] = new \Novapay\Payment\SDK\Schema\Product(
-				$order['shipping_method']['name'] ?? 'Delivery',
-					$order['shipping_method']['cost'] ?? 0.0, 1);
+		if (isset($order['shipping_method']) && (float)$order['shipping_method']['cost'] > 0) {
+
+            $base_shipping_method_cost = $order['shipping_method']['cost'];
+            $converted_shipping_method_cost = $this->currency->convert(
+                $base_shipping_method_cost, 
+                $this->config->get('config_currency'), 
+                $this->session->data['currency']
+            );
+            $final_shipping_method_cost = round($converted_shipping_method_cost, 2);
+
+			$items[] = [
+                'description' => $order['shipping_method']['name'] ?? 'Delivery',
+                'count' => 1,
+                'price' => $final_shipping_method_cost ?? 0.1
+            ];
 		}
 
 		$isHold = 1 === (int)$this->config->get('payment_novapay_payment_is_hold');
-        $isCleancart = 1 === (int)$this->config->get('payment_novapay_payment_is_clean_cart');
 
-		$this->db->query("INSERT INTO "
-			. DB_PREFIX . "novapay_payment SET order_id = '" . $orderId
-			. "', session_id = '" . $session->id
-			. "', is_hold = '" . $isHold . "'");
+		$base_order_total = $order['total'];
+        $converted_order_total = $this->currency->convert(
+            $base_order_total, 
+            $this->config->get('config_currency'), 
+            $this->session->data['currency']
+        );
+        $final_order_total = round($converted_order_total, 2);
 
-		$payment = new \Novapay\Payment\SDK\Model\Payment();
-		$ok = $payment->create(
-			\Novapay\Payment\SDK\Model\Model::getMerchantId(),
-			$session->id,
-			$items,
-			round($order['total'], 2),
-			$isHold,
-			$orderId,
-			null
-		);
+		try {
+			$bodyPArams = [
+				'merchant_id' => $this->config->get('payment_novapay_payment_merchant_id'),
+				'session_id' => $sessionId,
+				'amount' => $final_order_total,
+				'external_id' => $orderId,
+				'use_hold' => $isHold,
+				'products' => $items
+			];
+			$payment =$this->apiClient->send('POST', '/payment', $bodyPArams);
+			$transaction_id = (int)$payment['id'] ?? 0;
 
-		$this->customLog($payment);
+			$sessionId = $this->db->escape((string)$sessionId);
+			$existingPayment = $this->db->query(
+				"SELECT novapay_id FROM " . DB_PREFIX . "novapay_payment WHERE order_id = '" . (int)$orderId . "' LIMIT 1"
+			);
+			$setPart = "session_id = '" . $sessionId . "', is_hold = '" . (int)$isHold . "', transaction_id = '" . (int)$transaction_id . "'";
 
-		if ($ok) {
-
-			if ($isHold) {
-				$this->model_checkout_order->addHistory(
-					$orderId,
-					$this->config->get('payment_novapay_payment_Payment_Holded_status_id')
+			if ($existingPayment->num_rows) {
+				$this->db->query(
+					"UPDATE " . DB_PREFIX . "novapay_payment SET " . $setPart . " WHERE novapay_id = '" . (int)$existingPayment->row['novapay_id'] . "'"
 				);
 			} else {
-				$this->model_checkout_order->addHistory(
+				$this->db->query(
+					"INSERT INTO " . DB_PREFIX . "novapay_payment SET order_id = '" . (int)$orderId . "', " . $setPart
+				);
+			}
+
+			$this->model_checkout_order->addHistory(
 					$orderId,
 					$this->config->get('payment_novapay_payment_Payment_Created_status_id')
 				);
-			}
-            if ($isCleancart) {
-                $this->cart->clear();
-                unset($this->session->data['shipping_method'], $this->session->data['payment_method'], $this->session->data['order_id'], $this->session->data['cart']);
-                $this->session->data['cart'] = array();
-            }
 
-			$json['redirect'] = $payment->url;
+			$json['redirect'] = $payment['url'];
+
+			unset($this->session->data['order_id']);
 
 			$this->response->addHeader('Content-Type: application/json');
 			$this->response->setOutput(json_encode($json));
 
-		} else {
-            $json['error']['warning'] = $payment->getResponse()->message
-                ?: $this->language->get['cancel_payment'];
+			if ($logingEnabled) {		
+				$this->customLog($this->apiClient->getFormattedLogData());
+			}
+		} catch (\Exception $e) {
+			if ($logingEnabled) {		
+				$this->customLog($this->apiClient->getFormattedLogData());
+			}
+			 $json['error']['warning'] = $this->language->get($e->getMessage());
 
             $this->response->addHeader('Content-Type: application/json');
             $this->response->setOutput(json_encode($json));
-
 		}
 	}
 
 	public function postBack()
 	{
-
 		if ($this->request->server['REQUEST_METHOD'] !== 'POST') {
 			$this->response->redirect($this->url->link('error/not_found', ), 404);
 			return ;
 		}
 
-		\Novapay\Payment\SDK\Model\Model::setPrivateKey($this->config->get('payment_novapay_payment_private_key'));
-		\Novapay\Payment\SDK\Model\Model::setPublicKey($this->config->get('payment_novapay_payment_public_key'));
-		\Novapay\Payment\SDK\Model\Model::setMerchantId($this->config->get('payment_novapay_payment_merchant_id'));
+		$logingEnabled = true;
+		if (1 !== (int)$this->config->get('payment_novapay_payment_is_log')) {
+            $logingEnabled = false;
+        }
 
-		$postback = new \Novapay\Payment\SDK\Model\Postback(
-			file_get_contents('php://input'), // data
-			apache_request_headers(),         // headers
-			isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET',
-			$_SERVER['REDIRECT_STATUS'] ?? 200,
-			$_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1'
-		);
+		$this->apiClient = new ApiClient(
+            	$this->config->get('payment_novapay_payment_public_key'),
+            	$this->config->get('payment_novapay_payment_private_key'),
+            	!$this->config->get('payment_novapay_payment_is_test_mode')
+        );
 
-		$postbackPostRequest = $postback->getRequest();
-
-		$this->customLog($postbackPostRequest);
-
-		$this->load->model('checkout/order');
-
-		if (!$postback->verify(OPENSSL_ALGO_SHA1)) {
+		try {
+             $postBack2 = $this->apiClient->handlePostback();
+        } catch (\Exception $e) {
+            $this->customLog($this->apiClient->getFormattedLogData());
 			$this->response->redirect($this->url->link('error/not_found', ), 404);
+            return;
+        }
+        $postbackStatus = isset($postBack2['status']) ? strtolower($postBack2['status']) : null;
+    	$sessionId = isset($postBack2['id']) ? strtolower($postBack2['id']) : null;
+		$sessionId = $this->db->escape($sessionId);
+
+		if($logingEnabled) {
+			$this->customLog($this->apiClient->getFormattedLogData());
 		}
 
-		$sessionId = $postbackPostRequest->id;
-		$orderId = $postbackPostRequest->metadata->order_id;
-
-		$orderNovaPay = $this->db->query("SELECT * FROM " . DB_PREFIX . "novapay_payment WHERE order_id = '" . $orderId . "' AND session_id = '" . $sessionId . "' LIMIT 1");
+		$orderNovaPay = $this->db->query("SELECT * FROM " . DB_PREFIX . "novapay_payment WHERE session_id = '" . $sessionId . "' LIMIT 1");
 		if ($orderNovaPay->num_rows === 0) {
 			$this->response->redirect($this->url->link('error/not_found', ), 404);
 			return ;
+		}
+
+		$orderId = (int)$orderNovaPay->row['order_id'];
+		$this->load->model('checkout/order');
+		$order = $this->model_checkout_order->getOrder($orderId);
+
+		$newStatus = (int)$this->config->get('payment_novapay_payment_Payment_' . ucfirst($postbackStatus) . '_status_id');
+		if ($postbackStatus === 'voided' && $orderNovaPay->row['refunded_amount'] < $order['total'] ) {
+			$newStatus = (int)$this->config->get('payment_novapay_payment_Payment_Paid_status_id');
 		}
 
 		$this->load->model('checkout/order');
 		$this->model_checkout_order
 			->addHistory(
 				(int)$orderId,
-				(int)$this->config->get('payment_novapay_payment_Payment_' . ucfirst(strtolower($postback->getSession()->status)) . '_status_id'),
-				'NovaPay: PostBack: ' . $postback->getSession()->status,
+				$newStatus,
+				'NovaPay: PostBack: ' . $postbackStatus,
 				true
 			);
 	}
 
-	private function customLog(string|\Novapay\Payment\SDK\Model\Model $model)
-	{
-		if (1 !== (int)$this->config->get('payment_novapay_payment_is_log')) {
-			return;
-		}
-
-		$log = new Log('novapay_payment.log');
-
-		$timestamp = date('Y-m-d H:i:s');
-
-		if (is_string($model)) {
-			$log_message = "[{$timestamp}] {$model}\n\n";
-			$log->write($log_message);
-			return;
-		}
-
-		$className = get_class($model);
-		$message = json_encode($model::getLog());
-		$log_message = "[{$timestamp}] {$className} : {$message}\n";
-		$log->write($log_message);
-		$message = json_encode($model->getRequest()->jsonSerialize());
-		$log_message = "[{$timestamp}] {$className} request : {$message}\n";
-		$log->write($log_message);
-		$message = json_encode($model->getResponse()->jsonSerialize());
-		$log_message = "[{$timestamp}] {$className} response : {$message}\n\n";
-		$log->write($log_message);
-	}
-
 	public function success()
 	{
-        $orderId = $this->request->get['orderId'] ?? $this->session->data['order_id'];
-
-        if (null !== $orderId) {
-            $this->load->model('checkout/order');
-
-            $this->model_checkout_order
-                ->addHistory(
-                    (int)$orderId,
-                    (int)$this->config->get('payment_novapay_payment_Payment_Paid_status_id',),
-                    'NovaPay: Payment Success',
-                    true
-                );
-        }
-
         $data['breadcrumbs'] = [];
 
         $data['breadcrumbs'][] = [
@@ -362,8 +359,11 @@ class Novapay extends \Opencart\System\Engine\Controller {
         $data['footer'] = $this->load->controller('common/footer');
         $data['header'] = $this->load->controller('common/header');
 
+		$this->cart->clear();
+        unset($this->session->data['shipping_method'], $this->session->data['payment_method'], $this->session->data['order_id'], $this->session->data['cart']);
+        $this->session->data['cart'] = array();
 
-		$this->response->setOutput($this->load->view('extension/novapay/payment/success', $data));
+		$this->response->redirect($this->url->link('checkout/success', 'language=' . $this->config->get('config_language'), true));
 	}
 
 	public function failed()
@@ -371,20 +371,6 @@ class Novapay extends \Opencart\System\Engine\Controller {
 		$this->load->language('extension/novapay/payment/novapay');
 
 		$this->load->controller('account/login.validate');
-
-        $orderId = $this->request->get['orderId'] ?? $this->session->data['order_id'];
-		//$orderId = $this->session->data['order_id'] ?? null;
-		if (null !== $orderId) {
-			$this->load->model('checkout/order');
-
-			$this->model_checkout_order
-				->addHistory(
-					(int)$orderId,
-					(int)$this->config->get('payment_novapay_payment_Payment_Failed_status_id',),
-					'NovaPay: Payment Failed',
-					true
-				);
-		}
 
 		$this->document->setTitle($this->language->get('heading_title'));
 
@@ -406,7 +392,7 @@ class Novapay extends \Opencart\System\Engine\Controller {
 		];
 
 		$queryArgs = [
-			'language' => $this->config->get('config_language'),
+			//'language' => $this->config->get('config_language'),
 		];
 
 		$fail_url = $this->config->get('payment_novapay_payment_fail_url')  !== ""
@@ -437,4 +423,12 @@ class Novapay extends \Opencart\System\Engine\Controller {
 
 		$this->response->setOutput($this->load->view('extension/novapay/payment/failed', $data));
 	}
+
+	private function customLog($logDataPrepared)
+    {
+        $log = new Log('novapay_payment.log');
+        $timestamp = date('Y-m-d H:i:s');
+
+        $log->write("[" . $timestamp . "] " . $logDataPrepared . "\n\n");
+    }
 }

@@ -2,7 +2,7 @@
   "name": "NovaPay Payment",
   "code": "opencart4-novapay",
   "description": "NovaPay integration for OpenCart 4",
-  "version": "1.3.1",
+  "version": "1.5.3",
   "author": "Anton Aleksieiev",
-  "link": "https://github.com/aaleksieiev/opencart4-novapay-integration.git"
+  "link": "https://github.com/NovaPay/opencart4-integration"
 }
